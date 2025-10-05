@@ -1,5 +1,4 @@
 from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 import numpy as np
 
@@ -10,287 +9,35 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
     allow_methods=["POST"],
-    allow_headers=["*"],
+    allow_headers=["*"]
 )
 
-# Sample telemetry data (replace with your downloaded JSON bundle)
-telemetry_data = [
-  {
-    "region": "apac",
-    "service": "support",
-    "latency_ms": 204.51,
-    "uptime_pct": 98.449,
-    "timestamp": 20250301
-  },
-  {
-    "region": "apac",
-    "service": "payments",
-    "latency_ms": 206.78,
-    "uptime_pct": 98.718,
-    "timestamp": 20250302
-  },
-  {
-    "region": "apac",
-    "service": "analytics",
-    "latency_ms": 147.9,
-    "uptime_pct": 97.363,
-    "timestamp": 20250303
-  },
-  {
-    "region": "apac",
-    "service": "payments",
-    "latency_ms": 194.97,
-    "uptime_pct": 97.183,
-    "timestamp": 20250304
-  },
-  {
-    "region": "apac",
-    "service": "checkout",
-    "latency_ms": 177.56,
-    "uptime_pct": 97.916,
-    "timestamp": 20250305
-  },
-  {
-    "region": "apac",
-    "service": "catalog",
-    "latency_ms": 120.55,
-    "uptime_pct": 97.499,
-    "timestamp": 20250306
-  },
-  {
-    "region": "apac",
-    "service": "recommendations",
-    "latency_ms": 109.29,
-    "uptime_pct": 97.679,
-    "timestamp": 20250307
-  },
-  {
-    "region": "apac",
-    "service": "analytics",
-    "latency_ms": 138.08,
-    "uptime_pct": 98.749,
-    "timestamp": 20250308
-  },
-  {
-    "region": "apac",
-    "service": "checkout",
-    "latency_ms": 129.67,
-    "uptime_pct": 98.47,
-    "timestamp": 20250309
-  },
-  {
-    "region": "apac",
-    "service": "analytics",
-    "latency_ms": 106.41,
-    "uptime_pct": 99.307,
-    "timestamp": 20250310
-  },
-  {
-    "region": "apac",
-    "service": "payments",
-    "latency_ms": 161.11,
-    "uptime_pct": 99.268,
-    "timestamp": 20250311
-  },
-  {
-    "region": "apac",
-    "service": "payments",
-    "latency_ms": 191.62,
-    "uptime_pct": 97.665,
-    "timestamp": 20250312
-  },
-  {
-    "region": "emea",
-    "service": "checkout",
-    "latency_ms": 197.86,
-    "uptime_pct": 99.213,
-    "timestamp": 20250301
-  },
-  {
-    "region": "emea",
-    "service": "checkout",
-    "latency_ms": 164.48,
-    "uptime_pct": 98.549,
-    "timestamp": 20250302
-  },
-  {
-    "region": "emea",
-    "service": "analytics",
-    "latency_ms": 158.24,
-    "uptime_pct": 99.364,
-    "timestamp": 20250303
-  },
-  {
-    "region": "emea",
-    "service": "recommendations",
-    "latency_ms": 231.21,
-    "uptime_pct": 99.007,
-    "timestamp": 20250304
-  },
-  {
-    "region": "emea",
-    "service": "checkout",
-    "latency_ms": 206.17,
-    "uptime_pct": 97.901,
-    "timestamp": 20250305
-  },
-  {
-    "region": "emea",
-    "service": "checkout",
-    "latency_ms": 148.29,
-    "uptime_pct": 97.668,
-    "timestamp": 20250306
-  },
-  {
-    "region": "emea",
-    "service": "payments",
-    "latency_ms": 146.09,
-    "uptime_pct": 99.145,
-    "timestamp": 20250307
-  },
-  {
-    "region": "emea",
-    "service": "analytics",
-    "latency_ms": 197.76,
-    "uptime_pct": 97.548,
-    "timestamp": 20250308
-  },
-  {
-    "region": "emea",
-    "service": "checkout",
-    "latency_ms": 127.39,
-    "uptime_pct": 97.83,
-    "timestamp": 20250309
-  },
-  {
-    "region": "emea",
-    "service": "catalog",
-    "latency_ms": 125.73,
-    "uptime_pct": 98.003,
-    "timestamp": 20250310
-  },
-  {
-    "region": "emea",
-    "service": "checkout",
-    "latency_ms": 122.01,
-    "uptime_pct": 98.825,
-    "timestamp": 20250311
-  },
-  {
-    "region": "emea",
-    "service": "payments",
-    "latency_ms": 187.88,
-    "uptime_pct": 98.034,
-    "timestamp": 20250312
-  },
-  {
-    "region": "amer",
-    "service": "payments",
-    "latency_ms": 213.56,
-    "uptime_pct": 97.777,
-    "timestamp": 20250301
-  },
-  {
-    "region": "amer",
-    "service": "checkout",
-    "latency_ms": 154.46,
-    "uptime_pct": 99.258,
-    "timestamp": 20250302
-  },
-  {
-    "region": "amer",
-    "service": "recommendations",
-    "latency_ms": 195.33,
-    "uptime_pct": 98.01,
-    "timestamp": 20250303
-  },
-  {
-    "region": "amer",
-    "service": "support",
-    "latency_ms": 116.87,
-    "uptime_pct": 99.311,
-    "timestamp": 20250304
-  },
-  {
-    "region": "amer",
-    "service": "catalog",
-    "latency_ms": 164.71,
-    "uptime_pct": 98.146,
-    "timestamp": 20250305
-  },
-  {
-    "region": "amer",
-    "service": "recommendations",
-    "latency_ms": 177.88,
-    "uptime_pct": 98.468,
-    "timestamp": 20250306
-  },
-  {
-    "region": "amer",
-    "service": "recommendations",
-    "latency_ms": 156.54,
-    "uptime_pct": 98.611,
-    "timestamp": 20250307
-  },
-  {
-    "region": "amer",
-    "service": "support",
-    "latency_ms": 184.47,
-    "uptime_pct": 99.374,
-    "timestamp": 20250308
-  },
-  {
-    "region": "amer",
-    "service": "catalog",
-    "latency_ms": 149.46,
-    "uptime_pct": 99.108,
-    "timestamp": 20250309
-  },
-  {
-    "region": "amer",
-    "service": "support",
-    "latency_ms": 153.85,
-    "uptime_pct": 99.154,
-    "timestamp": 20250310
-  },
-  {
-    "region": "amer",
-    "service": "payments",
-    "latency_ms": 168.18,
-    "uptime_pct": 98.843,
-    "timestamp": 20250311
-  },
-  {
-    "region": "amer",
-    "service": "support",
-    "latency_ms": 167.39,
-    "uptime_pct": 98.615,
-    "timestamp": 20250312
-  }
-]
-
 @app.post("/api/latency")
-async def check_latency(request: Request):
-    body = await request.json()
-    regions = body.get("regions", [])
-    threshold = body.get("threshold_ms", 180)
-    
-    response = {}
+async def latency_metrics(request: Request):
+    data = await request.json()
+    regions = data.get("regions", [])
+    threshold_ms = data.get("threshold_ms", 0)
+    records = data.get("records", [])
+
+    result = {}
     for region in regions:
-        records = [r for r in telemetry_data if r["region"] == region]
-        if not records:
-            response[region] = {"avg_latency": None, "p95_latency": None, "avg_uptime": None, "breaches": 0}
-            continue
+        region_records = [r for r in records if r["region"] == region]
+        latencies = [r["latency_ms"] for r in region_records]
+        uptimes = [r["uptime"] for r in region_records]
 
-        latencies = [r["latency_ms"] for r in records]
-        uptimes = [r["uptime"] for r in records]
-        breaches = sum(1 for l in latencies if l > threshold)
+        if latencies:
+            result[region] = {
+                "avg_latency": float(np.mean(latencies)),
+                "p95_latency": float(np.percentile(latencies, 95)),
+                "avg_uptime": float(np.mean(uptimes)),
+                "breaches": sum(l > threshold_ms for l in latencies)
+            }
+        else:
+            result[region] = {
+                "avg_latency": None,
+                "p95_latency": None,
+                "avg_uptime": None,
+                "breaches": 0
+            }
 
-        response[region] = {
-            "avg_latency": float(np.mean(latencies)),
-            "p95_latency": float(np.percentile(latencies, 95)),
-            "avg_uptime": float(np.mean(uptimes)),
-            "breaches": breaches
-        }
-    
-    return JSONResponse(response)
+    return result
